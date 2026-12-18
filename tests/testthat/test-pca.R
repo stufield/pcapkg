@@ -100,8 +100,8 @@ test_that("`pca()` checks `data`, `features`, `center` and `scale`", {
   expect_error(pca(df, features = 1:3), "must be unique column names")
   expect_error(pca(df, features = ft, center = NA), "`center` must be `TRUE` or `FALSE`.",
                fixed = TRUE)
-  expect_error(pca(df, features = ft, scale = "yes"), "`scale` must be `TRUE` or `FALSE`.",
-               fixed = TRUE)
+  expect_error(pca(df, features = ft, scale = "yes"),
+               "`scale` must be `TRUE` or `FALSE`.", fixed = TRUE)
 })
 
 test_that("`pca()` says which `features` are not numbers, or have missing values", {
