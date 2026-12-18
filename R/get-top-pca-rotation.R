@@ -19,11 +19,16 @@
 #' pca <- pca(pcapkg:::log10_ft(simdata))
 #' get_top_pca_rotation(pca, n = 10L)
 #' @importFrom tibble as_tibble
+#' @importFrom stats setNames
 #' @export
 get_top_pca_rotation <- function(x, dims = 1:5L, n = 30L) {
+  stopifnot(inherits(x, "pca"))
   dims <- paste0("PC", dims)
-  apply(x$rotation[, dims], 2, function(.x) {
-    head(rownames(x$rotation)[order(abs(.x), decreasing = TRUE)], n)
+  # the features are in the `Feature` column: the rotation is a tibble, and
+  #   its `rownames()` are the numbers of the rows
+  feats <- x$rotation$Feature
+  lapply(setNames(dims, dims), function(.d) {
+    head(feats[order(abs(x$rotation[[.d]]), decreasing = TRUE)], n)
   }) |>
     as_tibble()
 }
