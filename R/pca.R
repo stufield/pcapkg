@@ -224,6 +224,8 @@ plot.pca <- function(x, type = c("projection", "rotation"), dims = 1:2L,
 plot_scree <- function(x, n = min(15L, length(attributes(x)$sdev)),
                        type = c("barplot", "lines")) {
   type <- match.arg(type)
+  stopifnot(inherits(x, "pca"))
+  check_dims(n, length(attributes(x)$sdev), n = 1L, arg = "n")
   data <- attributes(x)$sdev^2 |>
     enframe(name = "Component") |>
     dplyr::mutate(y = value / sum(value),
@@ -241,7 +243,7 @@ plot_scree <- function(x, n = min(15L, length(attributes(x)$sdev)),
   } else {
     p <- p +
       geom_point(size = 4, alpha = 0.5) +
-      geom_line(size = 1, alpha = 0.75)
+      geom_line(linewidth = 1, alpha = 0.75)
   }
   p
 }
