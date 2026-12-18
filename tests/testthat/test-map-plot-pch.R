@@ -40,3 +40,40 @@ test_that("mapping works as expected", {
   )
   expect_equal(map, true)
 })
+
+# Setup ----
+feats <- c("seq.1000.1", "seq.2000.2", "seq.3000.3", "seq.4000.4", "seq.5000.5",
+           "seq.6000.6", "seq.7000.7")
+
+# Testing ----
+test_that("`map_plot_pch()` has a row for each feature, whatever the form of the id", {
+  res <- map_plot_pch(feats, set1 = c("seq.1000.1", "1000-1"))  # the same twice
+  expect_equal(nrow(res), length(feats))                         # was 8 rows
+  expect_equal(res$features, feats)
+  expect_equal(res$pch, c(23, rep(19, 6L)))
+  res <- map_plot_pch(feats, set1 = "seq.1000.1", set2 = "1000-1")
+  expect_equal(nrow(res), length(feats))
+  expect_equal(res$pch[1L], 23)                                  # the 1st set
+})
+
+test_that("`map_plot_pch()` gives each set its own symbol, and the 1st wins", {
+  res <- map_plot_pch(feats, set1 = feats[1L], set2 = feats[2L], set3 = feats[3L],
+                      set4 = feats[4L], set5 = feats[5:6])
+  expect_equal(res$pch, c(23, 24, 22, 21, 25, 25, 19))
+  expect_equal(res$mask, c(rep(TRUE, 6L), FALSE))
+  expect_equal(res$cex, c(rep(4, 6L), 2.5))
+  # a feature in 2 sets has the symbol of the 1st
+  res <- map_plot_pch(feats, set1 = feats[1L], set2 = feats[1:2])
+  expect_equal(res$pch[1:2], c(23, 24))
+})
+
+test_that("`map_plot_pch()` uses `default_cex` for the others, and ignores other ids", {
+  res <- map_plot_pch(feats, set1 = c(feats[2L], "seq.9999.9"), default_cex = 1)
+  expect_equal(res$cex, c(1, 4, rep(1, 5L)))
+  expect_equal(sum(res$mask), 1L)
+})
+
+test_that("`map_plot_pch()` needs at least `set1`", {
+  expect_error(map_plot_pch(feats), "Must pass, at minimum, an `set1=` argument.",
+               fixed = TRUE)
+})
