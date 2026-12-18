@@ -42,7 +42,7 @@ projection spaces of these components.
   - plot specific rotation and projection space objects
 
 * `get_*()`
-  - various "getter" functions to retreive features from the PCA.
+  - various "getter" functions to retrieve features from the PCA.
 
 
 

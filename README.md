@@ -22,7 +22,7 @@ MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://choosealicense.
 ## Overview
 
 The `pcapkg` package contains the general functions necessary for the
-unsupervised exploratory analysis of high-dimensional proteimic data
+unsupervised exploratory analysis of high-dimensional proteomic data
 using Principal Component Analysis (PCA). The primary tools in this
 package are dedicated to either the calculation of principal components,
 or the visualization of loadings and projections of those components.
