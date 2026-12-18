@@ -79,3 +79,30 @@ check_dims <- function(dims, max, n = 2L, arg = "dims") {
   }
   invisible(dims)
 }
+
+# The `features` of the data to decompose: columns of the data that are numbers
+#   with no missing values. The rest was "undefined columns selected", "infinite
+#   or missing values in 'x'", or silently the codes of the levels of a factor
+check_features <- function(data, features) {
+  if ( !is.character(features) || length(features) == 0L || anyNA(features) ||
+       anyDuplicated(features) > 0L ) {
+    stop("`features` must be unique column names of `data`.", call. = FALSE)
+  }
+  miss <- setdiff(features, names(data))
+  if ( length(miss) > 0L ) {
+    stop("The `features` are not in `data`: ", value(miss), call. = FALSE)
+  }
+  num <- vapply(data[features], is.numeric, NA)
+  if ( !all(num) ) {
+    stop("The `features` must be numeric: ", value(features[!num]), call. = FALSE)
+  }
+  bad <- vapply(data[features], function(.x) any(!is.finite(.x)), NA)
+  if ( any(bad) ) {
+    stop("The `features` cannot have missing or infinite values: ",
+         value(features[bad]), call. = FALSE)
+  }
+  if ( nrow(data) < 2L ) {
+    stop("`data` needs at least 2 rows (samples).", call. = FALSE)
+  }
+  invisible(features)
+}
