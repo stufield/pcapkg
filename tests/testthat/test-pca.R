@@ -71,3 +71,60 @@ test_that("`plot.pca()` checks `dims`", {
   expect_match(ggplot2::get_labs(p)$x, "^PC2 \\(")
   expect_match(ggplot2::get_labs(p)$y, "^PC3 \\(")
 })
+
+
+# Input ----
+feats_df <- function() {
+  # a data frame that is not a `soma_adat`: the features are passed
+  df <- as.data.frame(log10_ft(simdata))
+  class(df) <- "data.frame"
+  df
+}
+
+test_that("`pca()` needs `features` for a data frame that is not an adat", {
+  df <- feats_df()
+  expect_error(pca(df), "`features` must be passed")
+  res <- pca(df, features = get_analytes(simdata))
+  expect_s3_class(res, "pca")
+  expect_equal(res$rotation$Feature, get_analytes(simdata))
+})
+
+test_that("`pca()` checks `data`, `features`, `center` and `scale`", {
+  df <- feats_df()
+  ft <- get_analytes(simdata)
+  expect_error(pca(as.matrix(df[, ft]), features = ft), "`data` must be a data frame.")
+  expect_error(pca(df, features = c("nope", "zzz")),
+               "The `features` are not in `data`: 'nope', 'zzz'", fixed = TRUE)
+  expect_error(pca(df, features = c(ft[1:2], ft[1L])), "must be unique column names")
+  expect_error(pca(df, features = character(0)), "must be unique column names")
+  expect_error(pca(df, features = 1:3), "must be unique column names")
+  expect_error(pca(df, features = ft, center = NA), "`center` must be `TRUE` or `FALSE`.",
+               fixed = TRUE)
+  expect_error(pca(df, features = ft, scale = "yes"), "`scale` must be `TRUE` or `FALSE`.",
+               fixed = TRUE)
+})
+
+test_that("`pca()` says which `features` are not numbers, or have missing values", {
+  df <- feats_df()
+  ft <- get_analytes(simdata)
+  df2 <- df
+  df2[[ft[2L]]] <- as.character(df2[[ft[2L]]])     # was the codes of the text
+  expect_error(pca(df2, features = ft), paste0("must be numeric: '", ft[2L], "'"),
+               fixed = TRUE)
+  df3 <- df
+  df3[[ft[3L]]][5L] <- NA                          # was "infinite or missing"
+  expect_error(pca(df3, features = ft),
+               paste0("cannot have missing or infinite values: '", ft[3L], "'"),
+               fixed = TRUE)
+  df3[[ft[3L]]][5L] <- Inf
+  expect_error(pca(df3, features = ft), "missing or infinite values")
+  expect_error(pca(df[1L, ], features = ft), "needs at least 2 rows")
+})
+
+test_that("`pca()` of a data frame has the sample names in `.id` and the other columns", {
+  df <- feats_df()
+  rownames(df) <- paste0("s", seq_len(nrow(df)))
+  res <- pca(df, features = get_analytes(simdata))
+  expect_equal(res$projection$.id, rownames(df))
+  expect_true(all(get_meta(df) %in% names(res$projection)))
+})

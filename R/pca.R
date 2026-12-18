@@ -28,6 +28,15 @@
 #' @export
 pca <- function(data, features = NULL, center = TRUE, scale = FALSE) {
 
+  if ( !inherits(data, "data.frame") ) {
+    stop("`data` must be a data frame.", call. = FALSE)
+  }
+  for ( arg in c("center", "scale") ) {
+    if ( !isTRUE(get(arg)) && !isFALSE(get(arg)) ) {
+      stop("`", arg, "` must be `TRUE` or `FALSE`.", call. = FALSE)
+    }
+  }
+
   if ( inherits(data, "soma_adat") ) {
     if ( is.null(features) ) {
       features <- get_analytes(data)
@@ -40,6 +49,7 @@ pca <- function(data, features = NULL, center = TRUE, scale = FALSE) {
     }
     tbl <- tibble(Feature = features)
   }
+  check_features(data, features)
   not_feat <- setdiff(names(data), features)
   meta     <- dplyr::select(data, all_of(not_feat)) |>
     structure(class = "data.frame") |>  # strip class

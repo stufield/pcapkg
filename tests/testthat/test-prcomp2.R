@@ -68,3 +68,41 @@ test_that("`prcomp2()` returns the correct basis", {
   expect_equal(dim(pr$basis), c(n, n))
   expect_snapshot(abs(colSums(pr$basis)))   # abs to work Mac/Linux
 })
+
+test_that("`prcomp2()` checks that the data are numbers, with no missing values", {
+  expect_error(prcomp2(data.frame(a = c("x", "y", "z", "w"), b = 1:4)),
+               "Non-numerics detected")          # was the codes of the text
+  expect_error(prcomp2(data.frame(a = factor(c("x", "y", "x", "y")), b = 1:4)),
+               "Non-numerics detected")
+  expect_error(prcomp2(matrix(letters[1:6], 3L)), "Non-numerics detected")
+  expect_error(prcomp2(matrix(c(1, NA, 3, 4, 5, 6), 3L)),
+               "cannot have missing or infinite values")
+  expect_error(prcomp2(matrix(c(1, Inf, 3, 4, 5, 6), 3L)),
+               "cannot have missing or infinite values")
+  expect_error(prcomp2(matrix(1:4, 1L)), "needs at least 2 rows")
+  expect_s3_class(prcomp2(data.frame(a = c(1, 2, 4, 7), b = c(3, 1, 2, 5))), "prcomp")
+})
+
+test_that("`prcomp2()` checks `tol`, and drops the components below it", {
+  for ( bad in list(-1, "a", c(0.1, 0.2), NA_real_) ) {
+    expect_error(prcomp2(x, tol = bad), "`tol` must be `NULL` or a single number >= 0.",
+                 fixed = TRUE)
+  }
+  res <- suppressMessages(prcomp2(x, tol = 0.5))
+  expect_lt(ncol(res$rotation), n)
+  expect_equal(ncol(res$x), ncol(res$rotation))
+  expect_length(res$sdev, ncol(res$rotation))
+  expect_length(res$single.vals, ncol(res$rotation))   # were all of them
+  expect_equal(ncol(res$basis), ncol(res$rotation))    # were all of them
+  expect_message(prcomp2(x, tol = 0.5), "thresholding to `tol`")
+})
+
+test_that("`prcomp2()` is an error for a scaled constant column", {
+  expect_error(prcomp2(scale(cbind(1:4, rep(1, 4L)))),
+               "Cannot rescale a constant/zero column to unit variance.", fixed = TRUE)
+})
+
+test_that("`prcomp2()` of a data frame is that of its matrix", {
+  df <- as.data.frame(x[, 1:10])
+  expect_equal(prcomp2(df), prcomp2(as.matrix(df)))
+})
