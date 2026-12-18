@@ -23,8 +23,10 @@ Depends:
 Imports:
     dplyr,
     ggplot2,
+    libml,
     rlang,
-    tibble
+    tibble,
+    viridisLite
 Suggests:
     knitr,
     lintr,
@@ -34,10 +36,10 @@ Suggests:
     patchwork,
     testthat,
     tidyr,
-    viridisLite,
     withr
 Remotes:
     stufield/helpr,
+    stufield/libml,
     stufield/wranglr
 VignetteBuilder:
     knitr
