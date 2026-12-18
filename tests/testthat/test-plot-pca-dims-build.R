@@ -23,7 +23,7 @@ test_that("`plot_pca_dims()` gives each point the color of `col`", {
   expect_equal(unique(b$colour[seq(2L, n_samp, by = 2L)]), "blue")
 })
 
-test_that("`plot_pca_dims()` colors by `col` over `classes`, in the order of the points", {
+test_that("`plot_pca_dims()` colors by `col` over `classes`, point by point", {
   cols <- c(rep("green", n_samp / 2), rep("purple", n_samp / 2))
   b <- layer(plot_pca_dims(sim_pca, "x", dims = 1:2L,
                            classes = rep(c("a", "b"), length.out = n_samp),
@@ -134,7 +134,8 @@ test_that("`plot_pca_dims()` labels the axes with the % of the variance, or `xla
   expect_equal(ggplot2::get_labs(p)$x, sprintf("Component 1 (%s%%)", pct(1L)))
   expect_equal(ggplot2::get_labs(p)$y, sprintf("Component 3 (%s%%)", pct(3L)))
   expect_equal(ggplot2::get_labs(p)$title, "PCA Plot (projection)")
-  expect_equal(ggplot2::get_labs(plot_pca_dims(sim_pca, "r"))$title, "PCA Plot (rotation)")
+  expect_equal(ggplot2::get_labs(plot_pca_dims(sim_pca, "r"))$title,
+               "PCA Plot (rotation)")
   p2 <- plot_pca_dims(sim_pca, "x", xlab = "My x", ylab = "My y", main = "My title")
   expect_equal(unname(unlist(ggplot2::get_labs(p2)[c("x", "y", "title")])),
                c("My x", "My y", "My title"))
@@ -145,8 +146,8 @@ test_that("`plot_pca_dims()` sets the limits of the axes, the legend and the poi
   expect_equal(p@scales$get_scales("x")$limits, c(-5, 5))
   expect_equal(p@scales$get_scales("y")$limits, c(-2, 2))
   cls <- rep(c("a", "b"), length.out = n_samp)
-  expect_equal(plot_pca_dims(sim_pca, "x", classes = cls, legend_pos = "bottom")@theme$legend.position,
-               "bottom")
+  bottom <- plot_pca_dims(sim_pca, "x", classes = cls, legend_pos = "bottom")
+  expect_equal(bottom@theme$legend.position, "bottom")
   expect_equal(plot_pca_dims(sim_pca, "x", classes = cls)@theme$legend.position, "right")
   expect_equal(plot_pca_dims(sim_pca, "x")@theme$legend.position, "none")  # 1 class
   b <- layer_data_of(plot_pca_dims(sim_pca, "x", pt_cex = 5, pt_pch = 17))

@@ -52,7 +52,7 @@ test_that("`plot_rotation()` marks the features of `set1` to `set5`", {
 
 test_that("`plot_rotation()` marks a feature given in another form of its id", {
   # `1000-1` for `seq.1000.1`: the plot had a point too many
-  s <- c(feats[2L], sub("^seq\\.", "", feats[2L]) |> sub(pattern = "\\.", replacement = "-"))
+  s <- c(feats[2L], get_seq(feats[2L]))
   b <- layer_data_of(plot_rotation(sim_pca, set1 = s, auto_ident = FALSE))
   expect_equal(nrow(b), n_feat)
   expect_equal(b$shape[2L], 23)

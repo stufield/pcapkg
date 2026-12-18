@@ -18,30 +18,10 @@
 #' @export
 prcomp2 <- function(x, tol = NULL) {
 
-  # `data.matrix()` turns text or a factor into numbers (the codes): check
-  #   the columns of a data frame before
-  numeric_cols <- if ( is.data.frame(x) ) {
-    vapply(x, is.numeric, NA)
-  } else {
-    is.numeric(x)
-  }
-  if ( !all(numeric_cols) ) {
-    stop(
-      "Non-numerics detected in data matrix! Please run `feature_matrix(x)` upstream.",
-      call. = FALSE
-    )
-  }
+  check_prcomp_input(x, tol)
 
   if ( !inherits(x, "matrix") ) {
     x  <- data.matrix(x)
-  }
-
-  if ( nrow(x) < 2L ) {
-    stop("The data matrix needs at least 2 rows (samples).", call. = FALSE)
-  }
-  if ( !is.null(tol) && !( is.numeric(tol) && length(tol) == 1L && !is.na(tol) &&
-                           tol >= 0 ) ) {
-    stop("`tol` must be `NULL` or a single number >= 0.", call. = FALSE)
   }
 
   sc <- attr(x, "scaled:scale")
@@ -53,6 +33,9 @@ prcomp2 <- function(x, tol = NULL) {
   # a column scaled while it was constant is all `NaN`: that is said above
   if ( anyNA(x) || any(!is.finite(x)) ) {
     stop("The data matrix cannot have missing or infinite values.", call. = FALSE)
+  }
+  if ( nrow(x) < 2L ) {
+    stop("The data matrix needs at least 2 rows (samples).", call. = FALSE)
   }
 
   s   <- base::svd(x)

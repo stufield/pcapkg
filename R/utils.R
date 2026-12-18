@@ -74,13 +74,12 @@ topo_colors <- function(n, alpha) {
 #   components that are in the plot or the table, from 1 to `max`. Otherwise
 #   the error is "subscript out of bounds", or an object `PC99` that is not found
 check_dims <- function(dims, max, n = 2L, arg = "dims") {
-  ok <- is.numeric(dims) && length(dims) >= 1L && !anyNA(dims) &&
-    all(dims == round(dims)) && all(dims >= 1L) && all(dims <= max) &&
-    ( is.null(n) || length(dims) == n )
+  whole <- is.numeric(dims) && length(dims) > 0L && !anyNA(dims) &&
+    all(dims == round(dims))
+  ok <- whole && all(dims >= 1L & dims <= max) && ( is.null(n) || length(dims) == n )
   if ( !ok ) {
-    stop("`", arg, "` must be ", ifelse(is.null(n), "whole numbers",
-                                         paste(n, "whole number(s)")),
-         " from 1 to ", max, ".", call. = FALSE)
+    what <- if ( is.null(n) ) "whole numbers" else paste(n, "whole number(s)")
+    stop("`", arg, "` must be ", what, " from 1 to ", max, ".", call. = FALSE)
   }
   invisible(dims)
 }
@@ -89,8 +88,8 @@ check_dims <- function(dims, max, n = 2L, arg = "dims") {
 #   with no missing values. The rest was "undefined columns selected", "infinite
 #   or missing values in 'x'", or silently the codes of the levels of a factor
 check_features <- function(data, features) {
-  if ( !is.character(features) || length(features) == 0L || anyNA(features) ||
-       anyDuplicated(features) > 0L ) {
+  bad <- !is.character(features) || length(features) == 0L || anyNA(features)
+  if ( bad || anyDuplicated(features) > 0L ) {
     stop("`features` must be unique column names of `data`.", call. = FALSE)
   }
   miss <- setdiff(features, names(data))
@@ -101,13 +100,36 @@ check_features <- function(data, features) {
   if ( !all(num) ) {
     stop("The `features` must be numeric: ", value(features[!num]), call. = FALSE)
   }
-  bad <- vapply(data[features], function(.x) any(!is.finite(.x)), NA)
-  if ( any(bad) ) {
+  nonfinite <- vapply(data[features], function(.x) any(!is.finite(.x)), NA)
+  if ( any(nonfinite) ) {
     stop("The `features` cannot have missing or infinite values: ",
-         value(features[bad]), call. = FALSE)
+         value(features[nonfinite]), call. = FALSE)
   }
   if ( nrow(data) < 2L ) {
     stop("`data` needs at least 2 rows (samples).", call. = FALSE)
   }
   invisible(features)
+}
+
+# The checks of `prcomp2()` that do not need the matrix: `data.matrix()` turns
+#   text or a factor into numbers (the codes), so the columns of a data frame
+#   are checked before; and `tol`
+check_prcomp_input <- function(x, tol) {
+  numeric_cols <- if ( is.data.frame(x) ) {
+    vapply(x, is.numeric, NA)
+  } else {
+    is.numeric(x)
+  }
+  if ( !all(numeric_cols) ) {
+    stop(
+      "Non-numerics detected in data matrix! Please run `feature_matrix(x)` upstream.",
+      call. = FALSE
+    )
+  }
+  bad_tol <- !is.null(tol) &&
+    !( is.numeric(tol) && length(tol) == 1L && !is.na(tol) && tol >= 0 )
+  if ( bad_tol ) {
+    stop("`tol` must be `NULL` or a single number >= 0.", call. = FALSE)
+  }
+  invisible(x)
 }

@@ -37,7 +37,8 @@ test_that("`screeplot_auc()` with 1 class has the AUC of 0.5 for all components"
 
 test_that("`screeplot_auc()` can use another projection, and accepts text classes", {
   proj <- sim_pca$x[, 3:6]
-  b <- layer_data_of(screeplot_auc(sim_pca, as.character(sep), auc.proj = proj, nPCs = 10L))
+  p <- screeplot_auc(sim_pca, as.character(sep), auc.proj = proj, nPCs = 10L)
+  b <- layer_data_of(p)
   expect_equal(nrow(b), 4L)                         # `nPCs` is cut to the columns
 })
 
