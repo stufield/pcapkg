@@ -123,26 +123,25 @@ plot_pca_dims <- function(data.prcomp, value = c(NA, "rotation", "x"),
              "and number of features for rotation", call. = FALSE)
       }
       col <- .map_color(scores, topo_colors(nrow(data.prcomp$rotation)))
-      classes <- factor(seq_len(type_len)) # Each class must be unique
-      legend_pos <- "none" # Prevents large legend due to factor classes
     }
   }
 
-  if ( is.null(classes) ) {
-    classes <- col
-    legend_pos <- "none"
-  }
-
-  # Expand col vector if only 1 value provided
-  if ( length(col) == 1L ) {
-    col <- rep_len(col, type_len)
-  } else if ( !is.null(col) ) {
-    if ( length(col) != type_len ) {
+  if ( !is.null(col) ) {
+    # `col` is a color for each point (or 1 for all of them), and it overrides
+    #   the `classes` and the `scores`. The manual scale takes the colors in
+    #   the order of the *levels* (sorted), so a color that is not unique
+    #   to a class, or the colors of 2 classes in another order, were
+    #   given to the wrong points: each point is its own class
+    if ( length(col) == 1L ) {
+      col <- rep_len(col, type_len)
+    } else if ( length(col) != type_len ) {
       stop("The length of `col = ` must be either 1 (indicating one ",
            "color for all\n points), or the same length as ",
            "the plot type, i.e. number of samples for\n projection ",
            "and number of features for rotation", call. = FALSE)
     }
+    classes    <- factor(seq_len(type_len))
+    legend_pos <- "none"   # a legend of 1 entry for each point is large
   }
 
   plot.data <- data.frame(x = data.prcomp[[value]][, dims[1L]],
@@ -191,10 +190,11 @@ plot_pca_dims <- function(data.prcomp, value = c(NA, "rotation", "x"),
 
   if ( value == "rotation" ) {
     if ( add_ellipse ) {
-      if ( is.null(classes) ) {
-        p <- p + stat_ellipse(color = col) # Add single ellipse to base plot
+      if ( !is.null(col) ) {
+        # each point is its own class (see above): 1 ellipse for all of them
+        p <- p + stat_ellipse(aes(group = 1), color = "black")
       } else {
-        p <- p + stat_ellipse(aes(color = class)) # Add individual ellipses for each class
+        p <- p + stat_ellipse(aes(color = class)) # an ellipse for each class
       }
     }
   }
@@ -233,7 +233,10 @@ plot_pca_dims <- function(data.prcomp, value = c(NA, "rotation", "x"),
   lmap <- function(x, from, to) {
     (x - min(x)) / max(x - min(x)) * (to - from) + from
   }
-  L   <- length(color.scheme)
+  L <- length(color.scheme)
+  if ( length(unique(values)) == 1L ) {      # 0/0: `NaN` for a constant
+    return(rep(color.scheme[ceiling(L / 2)], length(values)))
+  }
   idx <- round(lmap(values, 1, L))
   color.scheme[idx]
 }
