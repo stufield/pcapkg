@@ -54,9 +54,13 @@ map_plot_pch <- function(features,
   }
 
   all <- c(set1, set2, set3, set4, set5) |> unique()
+  # the same feature in 2 forms (`seq.1000.1`, `1000-1`) is 2 entries of `all`
+  #   with 1 `ft_id`: a row of `features` was then in the result twice
+  all_tbl <- tibble(all = all, ft_id = get_seq(all))
+  all_tbl <- all_tbl[!duplicated(all_tbl$ft_id), ]
   dplyr::left_join(
-    tibble(features,  ft_id = get_seq(features)),
-    tibble(all = all, ft_id = get_seq(all)),
+    tibble(features, ft_id = get_seq(features)),
+    all_tbl,
     by = "ft_id"
   ) |>
     dplyr::mutate(
