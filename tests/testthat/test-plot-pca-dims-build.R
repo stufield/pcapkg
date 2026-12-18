@@ -122,3 +122,44 @@ test_that("`check_dims()` is silent for dimensions of the components, or errors"
                "`dim` must be 1 whole number(s) from 1 to 5.", fixed = TRUE)
   expect_error(check_dims(c(1L, 9L), 5L, n = NULL), "`dims` must be whole numbers")
 })
+
+test_that("`plot_pca_dims()` needs the `value`, `x` or `rotation`", {
+  expect_error(plot_pca_dims(sim_pca), "Invalid `value = ` argument: NA.", fixed = TRUE)
+  expect_error(plot_pca_dims(sim_pca, "projection"), "should be one of")
+})
+
+test_that("`plot_pca_dims()` labels the axes with the % of the variance, or `xlab`", {
+  p <- plot_pca_dims(sim_pca, "x", dims = c(1L, 3L))
+  pct <- function(i) format(sim_pca$sdev[i]^2 / sum(sim_pca$sdev^2) * 100, digits = 2)
+  expect_equal(ggplot2::get_labs(p)$x, sprintf("Component 1 (%s%%)", pct(1L)))
+  expect_equal(ggplot2::get_labs(p)$y, sprintf("Component 3 (%s%%)", pct(3L)))
+  expect_equal(ggplot2::get_labs(p)$title, "PCA Plot (projection)")
+  expect_equal(ggplot2::get_labs(plot_pca_dims(sim_pca, "r"))$title, "PCA Plot (rotation)")
+  p2 <- plot_pca_dims(sim_pca, "x", xlab = "My x", ylab = "My y", main = "My title")
+  expect_equal(unname(unlist(ggplot2::get_labs(p2)[c("x", "y", "title")])),
+               c("My x", "My y", "My title"))
+})
+
+test_that("`plot_pca_dims()` sets the limits of the axes, the legend and the points", {
+  p <- plot_pca_dims(sim_pca, "x", xlim = c(-5, 5), ylim = c(-2, 2))
+  expect_equal(p@scales$get_scales("x")$limits, c(-5, 5))
+  expect_equal(p@scales$get_scales("y")$limits, c(-2, 2))
+  cls <- rep(c("a", "b"), length.out = n_samp)
+  expect_equal(plot_pca_dims(sim_pca, "x", classes = cls, legend_pos = "bottom")@theme$legend.position,
+               "bottom")
+  expect_equal(plot_pca_dims(sim_pca, "x", classes = cls)@theme$legend.position, "right")
+  expect_equal(plot_pca_dims(sim_pca, "x")@theme$legend.position, "none")  # 1 class
+  b <- layer_data_of(plot_pca_dims(sim_pca, "x", pt_cex = 5, pt_pch = 17))
+  expect_equal(unique(b$size), 5)
+  expect_equal(unique(b$shape), 17)
+})
+
+test_that("`plot_pca_dims()` has the 0,0 lines, and 1 ellipse for each class", {
+  p <- plot_pca_dims(sim_pca, "r", classes = rep(c("a", "b"), length.out = n_feat),
+                     add_ellipse = TRUE)
+  g <- vapply(p@layers, function(.l) class(.l$geom)[1L], "")
+  expect_equal(sum(g == "GeomHline"), 1L)
+  expect_equal(sum(g == "GeomVline"), 1L)
+  b <- layer_data_of(p, which(g == "GeomPath"))
+  expect_length(unique(b$group), 2L)
+})
