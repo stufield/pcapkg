@@ -124,7 +124,7 @@ print.pca <- function(x, ...) {
 #'   `10` target names in each dimension are identified.
 #' @param id.labels An unquoted string indicating the variable in
 #'   `x$projection` containing point labels. Ignored for `rotation` plots.
-#' @param ... Additional arguments passed to [geom_point()].
+#' @param ... Additional arguments passed to [ggplot2::geom_point()].
 #'
 #' @examples
 #' # S3 plot methods

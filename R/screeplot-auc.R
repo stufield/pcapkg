@@ -11,7 +11,7 @@
 #' @param auc.proj An alternative projection matrix from another decomposition.
 #'   By default, the projection from `data.prcomp` is used.
 #' @param nPCs `integer(1)`. Number of PCs to plot.
-#' @param ... Additional arguments passed to [geom_col()].
+#' @param ... Additional arguments passed to [ggplot2::geom_col()].
 #'
 #' @author Stu Field, Michael R. Mehan
 #' @seealso [screeplot()], [plot_scree()]
