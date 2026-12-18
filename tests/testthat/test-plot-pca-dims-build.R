@@ -82,3 +82,43 @@ test_that("`plot_pca_dims(add_ellipse = TRUE)` is 1 ellipse for points of a `col
   b <- layer(p, which(stats == "StatEllipse"))
   expect_length(unique(b$group), 1L)             # 1 ellipse of all of the points
 })
+
+test_that("`plot_pca_dims()` has the defaults `dims = 1:2` and `classes = NULL`", {
+  # `classes` had no default: 'argument "classes" is missing, with no default'
+  p <- plot_pca_dims(sim_pca, "x")
+  expect_s3_class(p, "ggplot")
+  b <- layer(p)
+  expect_equal(nrow(b), n_samp)
+  expect_equal(b$x, unname(sim_pca$x[, 1L]))
+  expect_equal(b$y, unname(sim_pca$x[, 2L]))
+  expect_equal(nrow(layer(plot_pca_dims(sim_pca, "rotation"))), n_feat)
+})
+
+test_that("`plot_pca_dims(add_ellipse = TRUE)` says that a projection has none", {
+  expect_message(plot_pca_dims(sim_pca, "x", add_ellipse = TRUE),
+                 "no ellipse will be plotted")
+  expect_no_message(plot_pca_dims(sim_pca, "r", add_ellipse = TRUE))
+})
+
+test_that("`plot_pca_dims()` plots the dimensions asked for, and checks them", {
+  b <- layer(plot_pca_dims(sim_pca, "x", dims = c(3L, 5L)))
+  expect_equal(b$x, unname(sim_pca$x[, 3L]))
+  expect_equal(b$y, unname(sim_pca$x[, 5L]))
+  expect_error(plot_pca_dims(sim_pca, "x", dims = c(1L, 99L)),
+               "`dims` must be 2 whole number(s) from 1 to 40.", fixed = TRUE)
+  expect_error(plot_pca_dims(sim_pca, "x", dims = 1:3), "`dims` must be 2 whole")
+  expect_error(plot_pca_dims(sim_pca, "x", dims = c(0L, 1L)), "from 1 to")
+  expect_error(plot_pca_dims(sim_pca, "x", dims = c(1.5, 2)), "whole number")
+  expect_error(plot_pca_dims(sim_pca, "x", dims = c(NA, 2L)), "whole number")
+  expect_error(plot_pca_dims(sim_pca, "x", dims = "PC1"), "whole number")
+})
+
+test_that("`check_dims()` is silent for dimensions of the components, or errors", {
+  expect_invisible(check_dims(1:2, 5L))
+  expect_equal(check_dims(c(2, 5), 5L), c(2, 5))
+  expect_invisible(check_dims(1:4, 5L, n = NULL))
+  expect_error(check_dims(1:4, 5L), "2 whole number(s) from 1 to 5.", fixed = TRUE)
+  expect_error(check_dims(6L, 5L, n = 1L, arg = "dim"),
+               "`dim` must be 1 whole number(s) from 1 to 5.", fixed = TRUE)
+  expect_error(check_dims(c(1L, 9L), 5L, n = NULL), "`dims` must be whole numbers")
+})

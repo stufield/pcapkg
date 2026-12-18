@@ -56,3 +56,13 @@ test_that("`get_pca_names()` returns correct 'projection' object when value = ne
       "26463627_1", "52672763_1", "36965772_1", "75692351_1")
   )
 })
+
+test_that("`get_pca_names()` checks `dim` and `value`", {
+  expect_error(get_pca_names(pca, "r", 99L, 0.1),
+               "`dim` must be 1 whole number(s) from 1 to 40.", fixed = TRUE)
+  expect_error(get_pca_names(pca, "r", 1:2, 0.1), "`dim` must be 1 whole")
+  expect_error(get_pca_names(pca, "r", 1L, NA_real_), "`value` must be a single number.")
+  expect_error(get_pca_names(pca, "r", 1L, c(0.1, 0.2)), "`value` must be a single")
+  expect_error(get_pca_names(pca, "r", 1L, "0.1"), "`value` must be a single")
+  expect_error(get_pca_names(list(), "r", 1L, 0.1), "inherits(x, \"pca\")", fixed = TRUE)
+})
