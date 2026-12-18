@@ -159,3 +159,27 @@ test_that("`plot_scree()` checks `n` and `x`", {
   expect_error(plot_scree(list()), "inherits(x, \"pca\")", fixed = TRUE)
   expect_equal(nrow(layer_data_of(plot_scree(pca, n = 40L))), 40L)  # was an error
 })
+
+test_that("`pca()` of a tibble or a grouped data frame is that of the data frame", {
+  df  <- feats_df()
+  ft  <- get_analytes(simdata)
+  ref <- pca(df, features = ft)
+  tbl <- pca(tibble::as_tibble(df), features = ft)
+  expect_equal(tbl$rotation, ref$rotation)
+  expect_equal(tbl$projection$PC1, ref$projection$PC1)
+  expect_equal(tbl$projection$.id, as.character(seq_len(nrow(df))))   # no row names
+  grp <- pca(dplyr::group_by(df, gender), features = ft)
+  expect_equal(grp$rotation, ref$rotation)
+  expect_equal(nrow(grp$projection), nrow(df))
+})
+
+test_that("`pca()` can scale the features, and needs a center or a scale", {
+  ft <- get_analytes(simdata)
+  unscaled <- pca(feats_df(), features = ft)
+  scaled   <- pca(feats_df(), features = ft, scale = TRUE)
+  expect_false(isTRUE(all.equal(attributes(scaled)$sdev, attributes(unscaled)$sdev)))
+  # scaled to unit variance: the total variance is the number of features
+  expect_equal(sum(attributes(scaled)$sdev^2), length(ft))
+  expect_error(pca(feats_df(), features = ft, center = FALSE),
+               "At least 1 of 'center' or 'scale' must be `TRUE`", fixed = TRUE)
+})
