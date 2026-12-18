@@ -23,6 +23,7 @@
 #' @export
 get_top_pca_rotation <- function(x, dims = 1:5L, n = 30L) {
   stopifnot(inherits(x, "pca"))
+  check_dims(dims, length(attributes(x)$sdev), n = NULL)
   dims <- paste0("PC", dims)
   # the features are in the `Feature` column: the rotation is a tibble, and
   #   its `rownames()` are the numbers of the rows

@@ -72,7 +72,7 @@
 #' @importFrom ggplot2 scale_color_manual scale_size_identity ylim xlim
 #' @export
 plot_pca_dims <- function(data.prcomp, value = c(NA, "rotation", "x"),
-                          dims, classes,
+                          dims = 1:2L, classes = NULL,
                           main = sprintf("PCA Plot (%s)",
                                          ifelse(value == "x",
                                                 "projection", value)),
@@ -91,9 +91,10 @@ plot_pca_dims <- function(data.prcomp, value = c(NA, "rotation", "x"),
       "Must be either `x` or `rotation`", call. = FALSE
     )
   }
-  if ( value == "projection" && add_ellipse ) {
+  if ( value == "x" && add_ellipse ) {      # was "projection": never true
     signal_info("Value is 'projection', no ellipse will be plotted!")
   }
+  check_dims(dims, ncol(data.prcomp[[value]]))
 
   # Silence legend for non-projection plots
   if ( value != "x" && is.null(classes) ) {

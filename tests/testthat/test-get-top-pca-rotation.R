@@ -34,3 +34,9 @@ test_that("`get_top_pca_rotation()` defaults to 5 dimensions and 30 features", {
 test_that("`get_top_pca_rotation()` is an error for an object that is not a `pca`", {
   expect_error(get_top_pca_rotation(list()), "inherits(x, \"pca\")", fixed = TRUE)
 })
+
+test_that("`get_top_pca_rotation()` checks the dimensions", {
+  expect_error(get_top_pca_rotation(pca, dims = 99L), "`dims` must be whole numbers")
+  expect_error(get_top_pca_rotation(pca, dims = c(1L, 41L)), "from 1 to 40")
+  expect_error(get_top_pca_rotation(pca, dims = 0L), "from 1 to 40")
+})

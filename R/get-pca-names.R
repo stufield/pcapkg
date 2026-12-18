@@ -27,6 +27,10 @@ get_pca_names <- function(x, type = c("rotation", "projection"),
                           dim = 1L, value) {
   stopifnot(inherits(x, "pca"))
   type <- match.arg(type)
+  check_dims(dim, length(attributes(x)$sdev), n = 1L, arg = "dim")
+  if ( !is.numeric(value) || length(value) != 1L || is.na(value) ) {
+    stop("`value` must be a single number.", call. = FALSE)
+  }
   dim  <- paste0("PC", dim)
   var  <- ifelse(type == "rotation", "Feature", ".id")
   gt_lt <- ifelse(value < 0, `<`, `>`)   # greater-than; less-than

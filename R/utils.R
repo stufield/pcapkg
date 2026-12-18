@@ -64,3 +64,18 @@ auc <- function(truth, probs) {
   }
   as.numeric(max(auc, 1 - auc))
 }
+
+# `dims`: the whole numbers (`n` of them, or any if `n` is `NULL`) of the
+#   components that are in the plot or the table, from 1 to `max`. Otherwise
+#   the error is "subscript out of bounds", or an object `PC99` that is not found
+check_dims <- function(dims, max, n = 2L, arg = "dims") {
+  ok <- is.numeric(dims) && length(dims) >= 1L && !anyNA(dims) &&
+    all(dims == round(dims)) && all(dims >= 1L) && all(dims <= max) &&
+    ( is.null(n) || length(dims) == n )
+  if ( !ok ) {
+    stop("`", arg, "` must be ", ifelse(is.null(n), "whole numbers",
+                                         paste(n, "whole number(s)")),
+         " from 1 to ", max, ".", call. = FALSE)
+  }
+  invisible(dims)
+}

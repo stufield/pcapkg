@@ -61,3 +61,13 @@ test_that("the data from the `plot_scree()` call has the correct values", {
                c("7%", "14%", "20%", "25%", "30%", "34%", "38%", "42%",
                  "46%", "50%", "53%", "57%", "59%", "62%", "65%"))
 })
+
+test_that("`plot.pca()` checks `dims`", {
+  expect_error(plot(pca, "r", dims = c(1L, 99L)),
+               "`dims` must be 2 whole number(s) from 1 to 40.", fixed = TRUE)
+  expect_error(plot(pca, "r", dims = 1L), "`dims` must be 2 whole")
+  p <- plot(pca, "r", dims = c(2L, 3L))
+  expect_s3_class(p, "ggplot")
+  expect_match(ggplot2::get_labs(p)$x, "^PC2 \\(")
+  expect_match(ggplot2::get_labs(p)$y, "^PC3 \\(")
+})

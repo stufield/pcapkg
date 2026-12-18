@@ -132,6 +132,7 @@ plot.pca <- function(x, type = c("projection", "rotation"), dims = 1:2L,
                      color, identify = FALSE, id.labels, ...) {
 
   type    <- match.arg(type)
+  check_dims(dims, length(attributes(x)$sdev))
   vars    <- prop.table(attributes(x)$sdev^2)  # variance
   vars    <- vars[dims]                        # pull 2 `dims` integers
   labels  <- paste0(paste0("PC", dims), " (", round(vars * 100, 2L), "%)")
