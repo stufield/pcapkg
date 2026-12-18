@@ -42,7 +42,7 @@ to PCA in correlation space as opposed to covariance space.}
 
 \item{x}{A \code{pca} class object.}
 
-\item{...}{Additional arguments passed to \code{\link[=geom_point]{geom_point()}}.}
+\item{...}{Additional arguments passed to \code{\link[ggplot2:geom_point]{ggplot2::geom_point()}}.}
 
 \item{type}{Either "projection" (default) or "rotation". If called from
 \code{\link[=plot_scree]{plot_scree()}}, either "barplot" (default) or "lines". Will be matched.}

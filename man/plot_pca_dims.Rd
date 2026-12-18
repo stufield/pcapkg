@@ -7,8 +7,8 @@
 plot_pca_dims(
   data.prcomp,
   value = c(NA, "rotation", "x"),
-  dims,
-  classes,
+  dims = 1:2L,
+  classes = NULL,
   main = sprintf("PCA Plot (\%s)", ifelse(value == "x", "projection", value)),
   scores = NULL,
   col = NULL,
@@ -77,7 +77,7 @@ format \code{c(0, 0)}.}
 \item{add_ellipse}{Logical. Should an ellipse be added to the
 rotation? Ignored if projection (\code{value = "x"}).}
 
-\item{...}{Additional arguments passed to \code{\link[=geom_point]{geom_point()}}.}
+\item{...}{Additional arguments passed to \code{\link[ggplot2:geom_point]{ggplot2::geom_point()}}.}
 }
 \value{
 A points plot of either the rotation or projection space.

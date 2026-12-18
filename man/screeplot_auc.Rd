@@ -26,7 +26,7 @@ By default, the projection from \code{data.prcomp} is used.}
 
 \item{nPCs}{\code{integer(1)}. Number of PCs to plot.}
 
-\item{...}{Additional arguments passed to \code{\link[=geom_col]{geom_col()}}.}
+\item{...}{Additional arguments passed to \code{\link[ggplot2:geom_bar]{ggplot2::geom_col()}}.}
 }
 \description{
 Plot a screeplot with the variance bars colored according
