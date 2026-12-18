@@ -34,12 +34,27 @@ screeplot_auc <- function(data.prcomp, auc.classes, auc.proj = NULL, main = NULL
   if ( !is.factor(auc.classes) ) {
     auc.classes <- factor(auc.classes)
   }
+  auc.classes <- droplevels(auc.classes)     # a level with no sample is no class
+
+  if ( length(auc.classes) != nrow(auc.proj) ) {
+    stop("`auc.classes` must have a class for each sample (", nrow(auc.proj),
+         "), not ", length(auc.classes), ".", call. = FALSE)
+  }
+  if ( nlevels(auc.classes) > 2L ) {
+    stop("An AUC is for 2 classes, and `auc.classes` has ",
+         nlevels(auc.classes), ": ", value(levels(auc.classes)), call. = FALSE)
+  }
+  if ( !is.numeric(nPCs) || length(nPCs) != 1L || is.na(nPCs) || nPCs < 1 ) {
+    stop("`nPCs` must be a single number >= 1.", call. = FALSE)
+  }
 
   nPCs <- min(ncol(auc.proj), nPCs)
   aucs <- rep(0.5, nPCs)
 
-  if ( length(levels(auc.classes)) > 1L ) {
-    aucs <- vapply(1:nPCs, function(.x) auc(auc.classes, auc.proj[, .x]), 0.1)
+  if ( nlevels(auc.classes) > 1L ) {
+    aucs <- vapply(seq_len(nPCs), function(.x) {
+      libml::calc_auc(auc.classes, auc.proj[, .x])
+    }, 0.1)
   }
 
   col_indices <- vapply(aucs, function(.x) max(1, floor((.x - 0.5) * 200)), 0.1)
