@@ -8,9 +8,8 @@ test_that("`get_seq()` and `add_seq()` convert the form of a SeqId", {
   expect_error(add_seq(1:3), "inherits(x, \"character\")", fixed = TRUE)
 })
 
-test_that("`is_seq()`, `get_analytes()` and `get_meta()` split the names", {
+test_that("`get_analytes()` and `get_meta()` split the names", {
   nms <- c("id", "seq.2802.68", "seq.10000.28", "seq.4914.10.3", "class", "age")
-  expect_equal(is_seq(nms), c(FALSE, TRUE, TRUE, TRUE, FALSE, FALSE))
   expect_equal(get_analytes(nms), c("seq.2802.68", "seq.10000.28", "seq.4914.10.3"))
   expect_equal(get_meta(nms), c("id", "class", "age"))
   df <- data.frame(id = 1, seq.2802.68 = 2, class = "a")

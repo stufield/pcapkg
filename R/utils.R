@@ -1,33 +1,8 @@
 
-# The functions of `helpr` for SomaScan ids, which `helpr` does not export (they
-#   were fetched with `getFromNamespace()`: a change in `helpr` could break this
-#   package at install, with no warning). They are small: `seq.1234.56` is the
-#   `1234-56` of a SeqId
-get_seq <- function(x) sub("\\.", "-", sub("^seq\\.", "", x))
-
-add_seq <- function(x) {
-  stopifnot(inherits(x, "character"))
-  x <- vapply(strsplit(x, "_", fixed = TRUE), `[[`, i = 1L, "")
-  paste0("seq.", sub("-", ".", x))
-}
-
-is_seq <- function(x) {
-  grepl("[0-9]{4,5}[-.][0-9]{1,3}([._][0-9]{1,3})?$", x)
-}
-
-get_analytes <- function(x) {
-  if ( inherits(x, "data.frame") ) {
-    x <- names(x)
-  }
-  x[is_seq(x)]
-}
-
-get_meta <- function(x) {
-  if ( inherits(x, "data.frame") ) {
-    x <- names(x)
-  }
-  setdiff(x, get_analytes(x))
-}
+get_seq  <- function(x) sub("\\.", "-", sub("^seq\\.", "", x))
+add_seq <- getFromNamespace("add_seq", "helpr")
+get_analytes <- getFromNamespace("get_analytes", "helpr")
+get_meta <- getFromNamespace("get_meta", "helpr")
 
 get_col_meta <- function(x) {
   attr(x, "Col.Meta") %||% tibble::tibble(feature = get_analytes(x))
