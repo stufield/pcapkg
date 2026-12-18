@@ -128,3 +128,34 @@ test_that("`pca()` of a data frame has the sample names in `.id` and the other c
   expect_equal(res$projection$.id, rownames(df))
   expect_true(all(get_meta(df) %in% names(res$projection)))
 })
+
+
+# Scree ----
+test_that("`plot_scree()` is a bar for each of the components, as a % of the variance", {
+  p <- plot_scree(pca, n = 6L)
+  b <- layer_data_of(p)
+  expect_equal(nrow(b), 6L)
+  vars <- attributes(pca)$sdev^2
+  expect_equal(b$y, (vars / sum(vars) * 100)[1:6])
+  expect_equal(ggplot2::get_labs(p)$y, "% Total Variance")
+  expect_equal(ggplot2::get_labs(p)$x, "Cumulative Percentage (n = 6)")
+  expect_s3_class(p@layers[[1L]]$geom, "GeomBar")
+})
+
+test_that("`plot_scree(type = 'lines')` has points and a line, with no warning", {
+  p <- plot_scree(pca, n = 6L, type = "lines")
+  geoms <- vapply(p@layers, function(.l) class(.l$geom)[1L], "")
+  expect_equal(unname(geoms), c("GeomPoint", "GeomLine"))
+  # `size` of a line was deprecated for `linewidth`
+  expect_no_warning(ggplot2::ggplot_build(p))
+  expect_equal(plot_scree(pca, type = "l")@layers |> length(), 2L)    # matched
+})
+
+test_that("`plot_scree()` checks `n` and `x`", {
+  expect_error(plot_scree(pca, n = 100L),
+               "`n` must be 1 whole number(s) from 1 to 40.", fixed = TRUE)
+  expect_error(plot_scree(pca, n = 0L), "from 1 to 40")
+  expect_error(plot_scree(pca, n = 1:2), "`n` must be 1 whole")
+  expect_error(plot_scree(list()), "inherits(x, \"pca\")", fixed = TRUE)
+  expect_equal(nrow(layer_data_of(plot_scree(pca, n = 40L))), 40L)  # was an error
+})
