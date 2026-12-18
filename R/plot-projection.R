@@ -41,8 +41,16 @@ plot_projection <- function(data.prcomp, dims = 1:2L,
   }
 
   if ( !is.null(samples) ) {
-    pt_pch <- ifelse(rownames(data.prcomp$x) %in% samples, 23, 19)
-    pt_cex <- ifelse(rownames(data.prcomp$x) %in% samples, 4, 2.5)
+    if ( is.null(rownames(data.prcomp$x)) ) {
+      stop("`samples` needs the names of the samples: the projection `x` has ",
+           "no row names.", call. = FALSE)
+    }
+    marked <- rownames(data.prcomp$x) %in% samples
+    if ( !any(marked) ) {
+      warning("None of the `samples` are in the projection.", call. = FALSE)
+    }
+    pt_pch <- ifelse(marked, 23, 19)
+    pt_cex <- ifelse(marked, 4, pt_cex)      # was 2.5, whatever `pt_cex` was
   } else {
     pt_pch <- 19
   }
