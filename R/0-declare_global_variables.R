@@ -14,7 +14,6 @@ if ( getRversion() >= "2.15.1" ) {
       "y",
       "value",
       ".id",
-      "smvs",
       "Component",
       "Group",
       "label",
