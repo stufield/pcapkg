@@ -5,17 +5,18 @@
 #'   principal component dimension specified by `dim`.
 #'
 #' @param x A `pca` class object. See [pca()].
+#'
 #' @param type `character(1)`. Matched. Either `"rotation"` or `"projection"`.
+#'
 #' @param dim `integer(2)`. Which PCA dimension to select.
+#'
 #' @param value `numeric(1)`. The value corresponding to the
 #'   dimension to interrogate for names.
 #'
 #' @return A character string corresponding to the feature names
 #'   that exceed `value` in the dimension `dim`.
-#'
 #' @author Stu Field
 #' @seealso [pca()]
-#'
 #' @examples
 #' pca <- pca(pcapkg:::log10_ft(simdata))
 #' get_pca_names(pca, "r", 1, 0.1)      # feature names

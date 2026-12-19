@@ -8,13 +8,14 @@
 #' @param classes Optional. A vector indicating the classes of
 #'   samples used for coloring the points. Must be the same length
 #'   as the number of samples.
+#'
 #' @param samples Optional. A vector of sample IDs to mark
 #'   on the projection plot. Specified samples are marked
 #'   with a hollow diamond (see [pch()]).
+#'
 #' @param ... Additional arguments passed to [plot_pca_dims()].
 #'
 #' @author Stu Field, Michael R. Mehan
-#'
 #' @examples
 #' pca <- center_scale(pcapkg:::log10_ft(simdata), center = TRUE, scale = FALSE) |>
 #'   feature_matrix() |>

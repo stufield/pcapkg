@@ -82,10 +82,8 @@ of a \code{pca} class object.
 }}
 \examples{
 pca <- pca(pcapkg:::log10_ft(simdata))
-
 # print method
 pca
-
 # S3 plot methods
 plot(pca, "r")                         # default rotation
 plot(pca, "r", identify = TRUE)        # label targets

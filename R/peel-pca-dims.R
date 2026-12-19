@@ -1,12 +1,13 @@
 #' PCA Peel by Dimension (internals)
 #'
 #' @param data A data set (data matrix) to peel.
+#'
 #' @param data.prcomp A `prcomp` class object, ideally the return object
 #'   from [prcomp2()].
+#'
 #' @param dims `numeric(2)`. Which dimensions to peel.
 #'
 #' @return New peeled data frame based on the `prcomp` object.
-#'
 #' @noRd
 peel_pca_dims <- function(data, data.prcomp, dims) {
   data <- as.matrix(data)
@@ -25,6 +26,7 @@ peel_pca_dims <- function(data, data.prcomp, dims) {
 #'   as internal for other PCA utilities.
 #'
 #' @param data_row A row of proteomic data, typically pre-scaled.
+#'
 #' @param eigen_vec A vector of eigen vectors from a column
 #'   of a PCA rotation.
 #'

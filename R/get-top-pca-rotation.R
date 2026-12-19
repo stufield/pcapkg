@@ -6,15 +6,15 @@
 #'   represented by a column of the resulting data frame.
 #'
 #' @param x A `pca` class object.
+#'
 #' @param dims `integer(n)`. Vector of which dimensions to interrogate.
+#'
 #' @param n `integer(1)`. The limit on how many features
 #'   to report (i.e. the rows of the resulting data frame).
 #'
 #' @return A data frame of the top features ordered by the principal
 #'   components given in the selected dimension.
-#'
 #' @author Stu Field, Michael R. Mehan
-#'
 #' @examples
 #' pca <- pca(pcapkg:::log10_ft(simdata))
 #' get_top_pca_rotation(pca, n = 10L)

@@ -7,22 +7,22 @@
 #'   via its arguments.
 #'
 #' @param data A `data.frame` (or `tbl_df`) class object.
+#'
 #' @param features `character(n)`. Which columns to consider the features.
+#'
 #' @param center `logical(1)`. Should the features/variables be zero centered
 #'   prior to decomposition? In general this should be performed so that
 #'   variables are in the same space, thus defaults to `TRUE`.
+#'
 #' @param scale `logical(1)`. Should the features be scaled to have
 #'   unit variance prior to decomposition? If `TRUE`, this corresponds
 #'   to PCA in correlation space as opposed to covariance space.
 #'
 #' @return A `pca` class object, similar to [prcomp()].
-#'
-#' @seealso [prcomp2()]
 #' @author Stu Field
-#'
+#' @seealso [prcomp2()]
 #' @examples
 #' pca <- pca(pcapkg:::log10_ft(simdata))
-#'
 #' @importFrom dplyr ungroup left_join select all_of rename
 #' @importFrom tibble as_tibble tibble
 #' @export
@@ -88,12 +88,12 @@ pca <- function(data, features = NULL, center = TRUE, scale = FALSE) {
 #'   The S3 print method for `pca` class objects.
 #'
 #' @param x A `pca` class object.
+#'
 #' @param ... Arguments required by and passed to S3 [print()].
 #'
 #' @examples
 #' # print method
 #' pca
-#'
 #' @export
 print.pca <- function(x, ...) {
   signal_rule("PCA Object", line_col = "blue")
@@ -117,13 +117,18 @@ print.pca <- function(x, ...) {
 #'
 #' @param type Either "projection" (default) or "rotation". If called from
 #'   [plot_scree()], either "barplot" (default) or "lines". Will be matched.
+#'
 #' @param dims `integer(2)`. Which dimensions to plot.
+#'
 #' @param color An unquoted string indicating the variable in
 #'   `x$projection` to color points by. Required for `projection` plots.
+#'
 #' @param identify Logical. Identify points? For `rotation` space, the top
 #'   `10` target names in each dimension are identified.
+#'
 #' @param id.labels An unquoted string indicating the variable in
 #'   `x$projection` containing point labels. Ignored for `rotation` plots.
+#'
 #' @param ... Additional arguments passed to [ggplot2::geom_point()].
 #'
 #' @examples
