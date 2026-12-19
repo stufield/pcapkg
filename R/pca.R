@@ -153,14 +153,23 @@ plot.pca <- function(x, type = c("projection", "rotation"), dims = 1:2L,
   if ( type == "rotation" ) {
     x$rotation$Group <- "X"
   } else {
-    color2 <- tryCatch(eval(color), error = function(e) NULL) %||% rlang::enquo(color)
-    if ( is_chr(color2) ) {
-      warning("The `color` param should be a naked string!", call. = FALSE)
-      color2 <- str2lang(color2)
-    } else if ( rlang::quo_is_missing(color2) ) {
+    color2 <- rlang::enquo(color)
+    if ( rlang::quo_is_missing(color2) ) {
       stop("The `color` param cannot be missing for projections.", call. = FALSE)
     }
-    x$projection <- dplyr::mutate(x$projection, Group = !!color2)
+    # Evaluate `color` in the projection, then the session: a column wins over
+    #   an object of the same name. It was `eval()` in the session first, so an
+    #   object called `age` or `gender` there broke the plot
+    group <- rlang::eval_tidy(color2, data = x$projection)
+    if ( is_chr(group) ) {      # the name of a column, as a string
+      if ( !group %in% names(x$projection) ) {
+        stop("The `color` param is not a column of the projection: ",
+             value(group), call. = FALSE)
+      }
+      warning("The `color` param should be a naked string!", call. = FALSE)
+      group <- x$projection[[group]]
+    }
+    x$projection$Group <- group
     if ( !missing(id.labels) ) {
       identify  <- TRUE
       id.labels <- rlang::enquo(id.labels)
