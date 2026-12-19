@@ -7,18 +7,24 @@ pca <- center_scale(log10_ft(simdata), center = TRUE, scale = FALSE) |>
 
 # Testing ----
 test_that("`plot_projection()` produces the expected plot when default args are used", {
-  expect_snapshot_plot(plot_projection(pca),
-                       "plot_projection_defaults")
+  vdiffr::expect_doppelganger(
+    "plot_projection_defaults",
+    plot_projection(pca)
+  )
 })
 
 test_that("`plot_projection()` produces the expected plot when 'col' is provided", {
-  expect_snapshot_plot(plot_projection(pca, col = "green"),
-                       "plot_projection_col")
+  vdiffr::expect_doppelganger(
+    "plot_projection_col",
+    plot_projection(pca, col = "green")
+  )
 })
 
 test_that("`plot_projection()` produces the expected plot when 'classes' are provided", {
-  expect_snapshot_plot(plot_projection(pca, classes = simdata$class_response),
-                       "plot_projection_classes")
+  vdiffr::expect_doppelganger(
+    "plot_projection_classes",
+    plot_projection(pca, classes = simdata$class_response)
+  )
 })
 
 test_that("`plot_projection()` produces an error when too few 'classes' are provided", {
