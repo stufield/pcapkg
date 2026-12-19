@@ -11,7 +11,7 @@ error:
 | `get_top_pca_rotation()`                                                                                                                      | The row numbers of the rotation ("7", "9", ...), not the features                                          | The names of the features                                                                |
 | `plot()` of a `pca` projection with `color = age`, when there is an object `age` in the session                                               | Error "`quo` must be a quosure" (or "object 'female' not found"): the session was evaluated first          | The column of the projection; the session is used if there is none                       |
 | `plot_pca_dims()`, `plot_projection()` and `plot_rotation()` with a `col` for each point (or `col` with `classes`)                            | The colors went to the sorted levels, not to the points: the wrong colors, or all the same                 | Each point has its color; `col` overrides `classes` and `scores`, and there is no legend |
-| `plot_pca_dims(add_ellipse = TRUE)` with a `col`                                                                                              | An ellipse for each color                                                                                  | 1 ellipse of all of the points                                                           |
+| `plot_pca_dims(add_ellipse = TRUE)` with a `col`                                                                                              | An ellipse for each color                                                                                  | 1 ellipse of all of the points, in the `col` (the 1st, if there are many)                |
 | `plot_pca_dims(pca, "x")` with no `dims` or `classes`                                                                                         | Error "argument 'classes' is missing, with no default"                                                     | Defaults `dims = 1:2` and `classes = NULL`                                               |
 | `plot_pca_dims(add_ellipse = TRUE)` of a projection                                                                                           | No message (the check compared to "projection", which `value` never is)                                    | The message that a projection has no ellipse                                             |
 | `dims`, `dim` or `n` that is not in the components (`plot()`, `plot_pca_dims()`, `get_pca_names()`, `get_top_pca_rotation()`, `plot_scree()`) | "subscript out of bounds", "object 'PC99' not found", or "`breaks` and `labels` must have the same length" | Error "must be ... whole number(s) from 1 to <the components>"                           |
@@ -34,12 +34,18 @@ error:
   `helpr` and `wranglr`, and not in the workflows.
 * Remove the internal data `sysdata.rda` (`smvs` and `sh_list`): the
   `plot_sample_handling()` that used them is gone.
+* `vdiffr` is in `Suggests`, for the snapshots of the plots.
 
 ## Tests :test_tube:
 
 * Coverage is 100%, from 35%. The tests of the plots build them and look at
   the layers (the points, the colors, the symbols, the labels): the snapshots of
   the pictures are skipped on a Mac, so most of the plots had no test there.
+* The snapshots of the 19 plots are SVG, made with `vdiffr`, and no longer
+  PNG made with `helpr::expect_snapshot_plot()` (superseded in `helpr`). A PNG
+  is compared byte for byte, and it changed with the fonts and the graphics
+  libraries of the machine.
+* Test that the ellipse of `plot_pca_dims()` has the color of `col`.
 * Fix the lints, the links to `ggplot2` in the docs (a NOTE of `R CMD check`),
   2 typos, and add the words of the docs to the word list.
 
