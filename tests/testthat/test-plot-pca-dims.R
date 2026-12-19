@@ -11,39 +11,39 @@ r_classes <- withr::with_seed(123, sample(simdata$class_response,
 
 # Testing ----------
 test_that("`plot_pca_dims()` works as expected with default values", {
-  expect_snapshot_plot(
-    plot_pca_dims(pca, value = "r", dims = 1:2L, classes = NULL),
-    "plot_pca_dims_defaults"
+  vdiffr::expect_doppelganger(
+    "plot_pca_dims_defaults",
+    plot_pca_dims(pca, value = "r", dims = 1:2L, classes = NULL)
   )
 })
 
 test_that("`plot_pca_dims()` colors points when 'col' is specified", {
-  expect_snapshot_plot(
-    plot_pca_dims(pca, value = "r", dims = 1:2L, col = "red", classes = NULL),
-    "plot_pca_dims_color"
+  vdiffr::expect_doppelganger(
+    "plot_pca_dims_color",
+    plot_pca_dims(pca, value = "r", dims = 1:2L, col = "red", classes = NULL)
   )
 })
 
 test_that("`plot_pca_dims()` controls point appearance via 'pt_cex' and 'pt.bg'", {
-  expect_snapshot_plot(
-    plot_pca_dims(pca, value = "x", dims = 1:2L, classes = p_classes, pt_cex = 10),
-    "plot_pca_dims_pointSize"
+  vdiffr::expect_doppelganger(
+    "plot_pca_dims_pointSize",
+    plot_pca_dims(pca, value = "x", dims = 1:2L, classes = p_classes, pt_cex = 10)
   )
 })
 
 test_that("`plot_pca_dims(add_ellipse = TRUE)` adds an ellipse to the plot", {
-  expect_snapshot_plot(
+  vdiffr::expect_doppelganger(
+    "plot_pca_dims_ellipse",
     plot_pca_dims(pca, value = "r", dims = 1:2L, col = "red",
-                  classes = NULL, add_ellipse = TRUE),
-    "plot_pca_dims_ellipse"
+                  classes = NULL, add_ellipse = TRUE)
   )
 })
 
 test_that("`plot_pca_dims(add_ellipse = TRUE)` adds an ellipse for each class", {
-  expect_snapshot_plot(
+  vdiffr::expect_doppelganger(
+    "plot_pca_dims_classEllipse",
     plot_pca_dims(pca, value = "r", dims = 1:2L, classes = r_classes,
-                  add_ellipse = TRUE),
-    "plot_pca_dims_classEllipse"
+                  add_ellipse = TRUE)
   )
 })
 
@@ -51,30 +51,30 @@ test_that("plot_pca_dims() colors points when a vector is provided to 'col'", {
   col_vec <- withr::with_seed(345, unlist(sample(col_palette,
                                                  nrow(pca$rotation),
                                                  replace = TRUE)))
-  expect_snapshot_plot(
-    plot_pca_dims(pca, value = "r", dims = 1:2L, col = col_vec, classes = NULL),
-    "plot_pca_dims_colorVector"
+  vdiffr::expect_doppelganger(
+    "plot_pca_dims_colorVector",
+    plot_pca_dims(pca, value = "r", dims = 1:2L, col = col_vec, classes = NULL)
   )
 })
 
 test_that("plot_pca_dims() colors by class when 'classes' is provided", {
-  expect_snapshot_plot(
-    plot_pca_dims(pca, value = "x", dims = 1:2L, classes = p_classes),
-    "plot_pca_dims_classes"
+  vdiffr::expect_doppelganger(
+    "plot_pca_dims_classes",
+    plot_pca_dims(pca, value = "x", dims = 1:2L, classes = p_classes)
   )
 })
 
 test_that("plot_pca_dims() colors the points by class for a rotation plot", {
-  expect_snapshot_plot(
-    plot_pca_dims(pca, value = "r", dims = 1:2L, classes = r_classes),
-    "plot_pca_dims_rotationClasses"
+  vdiffr::expect_doppelganger(
+    "plot_pca_dims_rotationClasses",
+    plot_pca_dims(pca, value = "r", dims = 1:2L, classes = r_classes)
   )
 })
 
 test_that("plot_pca_dims() colors the points by score when scores are provided", {
-  expect_snapshot_plot(
-    plot_pca_dims(pca, value = "r", dims = 1:2L, classes = NULL, scores = scores),
-    "plot_pca_dims_scores"
+  vdiffr::expect_doppelganger(
+    "plot_pca_dims_scores",
+    plot_pca_dims(pca, value = "r", dims = 1:2L, classes = NULL, scores = scores)
   )
 })
 
@@ -93,17 +93,17 @@ test_that("plot_pca_dims() throws an error when not enough classes are provided"
 })
 
 test_that("plot_pca_dims() produces a legend for 'rotation' plots w/ classes", {
-  expect_snapshot_plot(
-    plot_pca_dims(pca, value = "rotation", dims = 1:2L, classes = r_classes),
-    "plot_pca_dims_rotationLegend"
+  vdiffr::expect_doppelganger(
+    "plot_pca_dims_rotationLegend",
+    plot_pca_dims(pca, value = "rotation", dims = 1:2L, classes = r_classes)
   )
 })
 
 test_that("plot_pca_dims() axes have customizable labels", {
-  expect_snapshot_plot(
+  vdiffr::expect_doppelganger(
+    "plot_pca_dims_axisLabels",
     plot_pca_dims(pca, value = "rotation", dims = 1:2L, classes = NULL,
                   main = "Title Test",
-                  xlab = "x-axis test", ylab = "y-axis test"),
-    "plot_pca_dims_axisLabels"
+                  xlab = "x-axis test", ylab = "y-axis test")
   )
 })
