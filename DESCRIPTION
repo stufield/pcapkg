@@ -36,6 +36,7 @@ Suggests:
     patchwork,
     testthat,
     tidyr,
+    vdiffr,
     withr
 Remotes:
     stufield/helpr,
