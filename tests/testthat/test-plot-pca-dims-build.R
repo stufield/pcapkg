@@ -83,6 +83,15 @@ test_that("`plot_pca_dims(add_ellipse = TRUE)` is 1 ellipse for points of a `col
   expect_length(unique(b$group), 1L)             # 1 ellipse of all of the points
 })
 
+test_that("`plot_pca_dims(add_ellipse = TRUE)` draws the ellipse in the `col`", {
+  # was "black", whatever the `col`
+  p <- plot_pca_dims(sim_pca, "r", dims = 1:2L, classes = NULL, col = "red",
+                     add_ellipse = TRUE)
+  stats <- vapply(p@layers, function(.l) class(.l$stat)[1L], "")
+  b <- layer(p, which(stats == "StatEllipse"))
+  expect_equal(unique(b$colour), "red")
+})
+
 test_that("`plot_pca_dims()` has the defaults `dims = 1:2` and `classes = NULL`", {
   # `classes` had no default: 'argument "classes" is missing, with no default'
   p <- plot_pca_dims(sim_pca, "x")
