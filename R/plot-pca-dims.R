@@ -204,7 +204,7 @@ plot_pca_dims <- function(data.prcomp, value = c(NA, "rotation", "x"),
     if ( add_ellipse ) {
       if ( !is.null(col) ) {
         # each point is its own class (see above): 1 ellipse for all of them
-        p <- p + stat_ellipse(aes(group = 1), color = "black")
+        p <- p + stat_ellipse(aes(group = 1), color = col[1L])
       } else {
         p <- p + stat_ellipse(aes(color = class)) # an ellipse for each class
       }
