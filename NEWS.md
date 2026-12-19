@@ -1,10 +1,10 @@
-# pcapkg (development version)
+# pcapkg 0.1.0
 
 ## Breaking changes :warning:
 
-No function is removed or renamed, and no argument is removed. These calls
-used to run (or to give a wrong result) and now give a different result or an
-error:
+No function is removed or renamed, and no argument is removed.
+These calls used to run (or to give a wrong result) and now
+give a different result or an error:
 
 | Call                                                                                                                                          | Before                                                                                                     | Now                                                                                      |
 |-----------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
