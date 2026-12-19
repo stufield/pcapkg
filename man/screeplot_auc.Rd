@@ -28,6 +28,9 @@ By default, the projection from \code{data.prcomp} is used.}
 
 \item{...}{Additional arguments passed to \code{\link[ggplot2:geom_bar]{ggplot2::geom_col()}}.}
 }
+\value{
+A ggplot.
+}
 \description{
 Plot a screeplot with the variance bars colored according
 to the AUC of the corresponding classes in a specified
