@@ -84,3 +84,45 @@ test_that("`print()` of a `pca` shows the dimensions of the rotation and project
   expect_match(txt, "Projection variables", fixed = TRUE)
   expect_match(txt, "'.id'", fixed = TRUE)
 })
+
+# `color` and the objects of the session ----
+test_that("`plot()` colors by the column, whatever is in the session with its name", {
+  # an object with the name of a column used to break the plot, or to be the color
+  age <- 30
+  gender <- "female"
+  class_response <- rep(c("x", "y", "z"), length.out = n_samp)
+  # the column `age` (some are over 50, some not), not the `30` of the session
+  expect_gt(max(simdata$age), 50)
+  expect_lt(min(simdata$age), 50)
+  b <- layer_data_of(plot(pca, "p", color = age > 50))
+  expect_length(unique(b$colour), 2L)
+  b <- layer_data_of(plot(pca, "p", color = gender))
+  expect_length(unique(b$colour), 2L)                  # the 2 of the column
+  b <- layer_data_of(plot(pca, "p", color = class_response))
+  expect_length(unique(b$colour), length(unique(simdata$class_response)))
+})
+
+test_that("`plot()` takes a variable of the session that is not a column", {
+  grp <- rep(c("a", "b", "c"), length.out = n_samp)    # not a column of the data
+  b <- layer_data_of(plot(pca, "p", color = grp))
+  expect_length(unique(b$colour), 3L)
+  expect_equal(b$colour[1L] == b$colour[4L], TRUE)     # in the order of the samples
+  expect_false(b$colour[1L] == b$colour[2L])
+  # a vector of the wrong length is an error
+  expect_error(plot(pca, "p", color = grp[1:10]), "100")
+})
+
+test_that("`plot()` takes a variable of the session that holds a column name", {
+  col <- "gender"
+  expect_warning(p <- plot(pca, "p", color = col),
+                 "The `color` param should be a naked string!")
+  expect_length(unique(layer_data_of(p)$colour), 2L)
+})
+
+test_that("`plot()` says that a string is not a column, or an object is not found", {
+  expect_error(suppressWarnings(plot(pca, "p", color = "not_a_column")),
+               "The `color` param is not a column of the projection: 'not_a_column'",
+               fixed = TRUE)
+  expect_error(plot(pca, "p", color = no_such_object_anywhere),
+               "no_such_object_anywhere")
+})
