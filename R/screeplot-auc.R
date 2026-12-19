@@ -8,21 +8,25 @@
 #' @inheritParams plot_pca_dims
 #'
 #' @param auc.classes A vector of the training classes used in calculating the AUC.
+#'
 #' @param auc.proj An alternative projection matrix from another decomposition.
 #'   By default, the projection from `data.prcomp` is used.
+#'
 #' @param nPCs `integer(1)`. Number of PCs to plot.
+#'
 #' @param ... Additional arguments passed to [ggplot2::geom_col()].
 #'
-#' @author Stu Field, Michael R. Mehan
 #' @seealso [screeplot()], [plot_scree()]
+#' @author Stu Field, Michael R. Mehan
+#' @return A ggplot.
 #'
-#' @importFrom ggplot2 ggplot aes geom_col labs scale_fill_manual
-#' @importFrom ggplot2 theme element_text rel
 #' @examples
 #' pca <- center_scale(pcapkg:::log10_ft(simdata), center = TRUE, scale = FALSE) |>
 #'   feature_matrix() |>
 #'   prcomp2()
 #' screeplot_auc(pca, simdata$class_response, main = "My ScreePlot by AUC")
+#' @importFrom ggplot2 ggplot aes geom_col labs scale_fill_manual
+#' @importFrom ggplot2 theme element_text rel
 #' @export
 screeplot_auc <- function(data.prcomp, auc.classes, auc.proj = NULL, main = NULL,
                           nPCs = 20L, ...) {

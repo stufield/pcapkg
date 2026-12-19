@@ -9,19 +9,23 @@
 #'
 #' @param features `character(n)`. A vector containing the _superset_ of **ALL**
 #'   analyte/feature names to be mapped.
+#'
 #' @param set1 `character(n)`. Required. A *subset* of `features` ... hollow triangle.
+#'
 #' @param set2 `character(n)`. Optional. A *different* subset ... hollow diamond.
+#'
 #' @param set3 `character(n)`. Optional. A *different* subset ... hollow square.
+#'
 #' @param set4 `character(n)`. Optional. A *different* subset ... hollow circle.
+#'
 #' @param set5 `character(n)`. Optional. A *different* subset ... upside-down triangle.
+#'
 #' @return A tibble containing:
 #'   \item{mask}{Boolean. Whether the entry in `features` is present
 #'     in any of the optionally added set(s).}
 #'   \item{pch}{The point character symbol for each entry.}
 #'   \item{cex}{The character expansion for the symbol for each entry.}
-#'
 #' @author Stu Field, Michael R. Mehan
-#'
 #' @examples
 #' # get the mmps & sps
 #' ad <- pcapkg:::get_col_meta(sample.adat)
